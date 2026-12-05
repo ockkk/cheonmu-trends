@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>트렌드 리포트 · 2026-12-05 · 천무스튜디오</title>
+<style>
+  /* 고정 디자인 시스템 — 천무 CDS(github.com/chunmoo/cds) 토큰 기반, 대시보드형(시안 3) 채택.
+     날짜 바뀌어도 이 블록은 건드리지 않는다. */
+  :root{
+    color-scheme: light;
+    --primary:#3E63DD; --on-primary:#FFFFFF;
+    --secondary:#ECEEF5; --on-secondary:#171719;
+    --neutral:#F4F4F5; --surface:#FFFFFF; --surface-raised:#FFFFFF; --surface-muted:#F7F7F8;
+    --on-surface:#171719; --on-surface-variant:#55555B;
+    --outline:#8A8A93; --outline-variant:#E5E5E8;
+    --success:#067647; --success-container:#EAF8F0;
+    --warning:#A15C00; --warning-container:#FFF5E4;
+    --info:#245BC7; --info-container:#ECF1FF;
+    --error:#B42318; --error-container:#FFEDEB;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      color-scheme: dark;
+      --primary:#7CA0FF; --on-primary:#0E1836;
+      --secondary:#2A3350; --on-secondary:#F4F4F5;
+      --neutral:#0B0B0D; --surface:#1D1D22; --surface-raised:#26262C; --surface-muted:#27272D;
+      --on-surface:#F4F4F5; --on-surface-variant:#B5B5BB;
+      --outline:#85858E; --outline-variant:#43434B;
+      --success:#6DDB9E; --success-container:#0D3C22;
+      --warning:#FFC36D; --warning-container:#412708;
+      --info:#8DB2FF; --info-container:#0C2355;
+      --error:#FF8A80; --error-container:#441310;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--neutral); color:var(--on-surface);
+    font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;
+    font-size:14px; line-height:1.5;}
+  a{color:var(--info); text-underline-offset:2px;}
+  .wrap{max-width:1040px; margin:0 auto; padding:24px 20px 56px;}
+
+  header.top{margin-bottom:18px;}
+  header.top .eyebrow{color:var(--on-surface-variant); font-size:12px; margin-bottom:4px;}
+  header.top h1{font-size:22px; font-weight:600; letter-spacing:-0.3px; margin:0 0 4px;}
+  header.top p{color:var(--on-surface-variant); font-size:12.5px; margin:0;}
+
+  /* KPI 요약 바 — 전체 레포/제품 수, 연속 트렌딩 수, 독자 적합 비중 등 그날 계산한 값만 */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0 20px;}
+  .kpi{background:var(--surface-raised); border:1px solid var(--outline-variant); border-radius:10px; padding:12px 14px;}
+  .kpi .label{font-size:11.5px; color:var(--on-surface-variant); margin-bottom:6px;}
+  .kpi .value{font-size:22px; font-weight:700; letter-spacing:-0.3px; font-variant-numeric:tabular-nums;}
+  .kpi .value small{font-size:12px; font-weight:500; color:var(--on-surface-variant);}
+  .kpi.info .value{color:var(--info);}
+  .kpi.success .value{color:var(--success);}
+  .kpi.warning .value{color:var(--warning);}
+
+  .tabs{display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; border-bottom:1px solid var(--outline-variant);}
+  .tab-btn{appearance:none; background:none; border:none; cursor:pointer; font-family:inherit;
+    font-size:13px; font-weight:600; color:var(--on-surface-variant); padding:8px 4px; margin-right:16px; border-bottom:2px solid transparent;}
+  .tab-btn.active{color:var(--on-surface); border-bottom-color:var(--primary);}
+  .tab-panel{display:none;} .tab-panel.active{display:block;}
+  .subtabs{display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 4px;}
+  .sub-btn{appearance:none; cursor:pointer; font-family:inherit; font-size:13px; padding:6px 14px; border-radius:999px; border:1px solid var(--outline-variant); background:none; color:var(--on-surface-variant, inherit);}
+  .sub-btn.active{background:var(--primary); color:var(--on-primary, #fff); border-color:var(--primary);}
+  .sub-panel{display:none;} .sub-panel.active{display:block;}
+
+  section{margin-top:22px;}
+  h2{font-size:14px; font-weight:600; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid var(--outline-variant);}
+
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:10px;}
+  .card{background:var(--surface-raised); border:1px solid var(--outline-variant); border-radius:8px; padding:11px 13px; display:flex; flex-direction:column; gap:5px;}
+  .card .rank{font-size:11px; color:var(--on-surface-variant); font-variant-numeric:tabular-nums;}
+  .card h3{font-size:13.5px; font-weight:600; margin:0;}
+  .card h3 a{color:var(--on-surface); text-decoration:none;}
+  .card h3 a:hover{text-decoration:underline;}
+  .card p{font-size:12px; color:var(--on-surface-variant); margin:0;}
+  .card .why{font-size:11.5px; color:var(--on-surface-variant); font-style:italic;}
+  .card .posttitle{font-size:12px; font-weight:700; color:var(--on-surface); margin-top:2px;}
+  .tags{display:flex; gap:4px; flex-wrap:wrap;}
+  .tag{font-size:10.5px; font-weight:500; padding:2px 7px; border-radius:999px; white-space:nowrap; display:inline-flex; align-items:center;}
+  .tag.vibe{background:var(--info-container); color:var(--info);}
+  .tag.auto{background:var(--success-container); color:var(--success);}
+  .tag.ref{background:var(--secondary); color:var(--on-secondary);}
+  /* 출처 태그 */
+  .tag.src-gh{background:var(--surface-muted); color:var(--on-surface-variant); border:1px solid var(--outline-variant);}
+  .tag.src-ph{background:var(--warning-container); color:var(--warning);}
+  .tag.src-hn{background:var(--secondary); color:var(--on-secondary); border:1px solid var(--outline);}
+  .tag.src-threads{background:var(--secondary); color:var(--on-secondary); border:1px solid var(--outline);}
+  .tag.src-reddit{background:var(--error-container); color:var(--error);}
+  .tagstack{display:flex; gap:4px; flex-wrap:wrap;}
+  /* 연속 트렌딩 배지: 2일 이상이면 success색, 첫 등장이면 "신규"(무채색) */
+  .streak-badge{font-size:10.5px; font-weight:600; padding:2px 7px; border-radius:999px; white-space:nowrap; display:inline-block; background:var(--success-container); color:var(--success);}
+  .streak-badge.new{background:var(--surface-muted); color:var(--on-surface-variant); font-weight:500;}
+  .fit{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600;}
+  .fit .dot{width:7px; height:7px; border-radius:50%; display:inline-block;}
+  .fit.high .dot{background:var(--success);}
+  .fit.mid .dot{background:var(--warning);}
+  .fit.low .dot{background:var(--error);}
+
+  /* 오늘 스타 증가 바 차트 */
+  .barlist{display:flex; flex-direction:column; gap:8px;}
+  .barrow{display:grid; grid-template-columns:150px 1fr 56px; gap:10px; align-items:center; font-size:12.5px;}
+  .barrow .name{color:var(--on-surface-variant); text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .bartrack{background:var(--surface-muted); border-radius:4px; height:14px; position:relative;}
+  .barfill{background:var(--primary); height:100%; border-radius:4px; min-width:4px;}
+  .barrow .val{font-variant-numeric:tabular-nums; color:var(--on-surface); font-weight:600;}
+  .barnote{font-size:11.5px; color:var(--on-surface-variant); margin-top:10px;}
+
+  table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  thead th{text-align:left; font-size:11px; font-weight:600; color:var(--on-surface-variant); padding:7px 9px; border-bottom:1px solid var(--outline-variant); white-space:nowrap;}
+  tbody td{padding:7px 9px; border-bottom:1px solid var(--outline-variant); vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--surface-muted);}
+  td.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  td.repo a{color:var(--on-surface); font-weight:600; text-decoration:none;}
+  td.repo a:hover{text-decoration:underline;}
+  td.desc{color:var(--on-surface-variant); max-width:280px;}
+  .tablewrap{overflow-x:auto; border:1px solid var(--outline-variant); border-radius:8px;}
+  .tablewrap table{border:none;}
+  .note{font-size:11px; color:var(--on-surface-variant); margin-top:8px;}
+
+  footer{margin-top:32px; font-size:11px; color:var(--on-surface-variant); border-top:1px solid var(--outline-variant); padding-top:12px;}
+
+  .subtabs{display:flex; gap:6px; flex-wrap:wrap; margin:0 0 14px;}
+  .subtab-btn{font:inherit; font-size:12.5px; padding:5px 12px; border:1px solid var(--outline-variant); border-radius:999px; background:var(--surface-raised); color:var(--on-surface-variant); cursor:pointer;}
+  .subtab-btn.active{background:var(--primary); color:#fff; border-color:var(--primary);}
+  .subtab-panel{display:none;} .subtab-panel.active{display:block;}
+
+  .site-nav{display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px; margin:0 0 20px; font-size:13px;}
+  .site-nav a{color:var(--on-surface); text-underline-offset:3px;}
+  .site-nav a[aria-current]{font-weight:700;}
+  .site-nav a:focus-visible,.site-list a:focus-visible{outline:2px solid var(--primary); outline-offset:4px;}
+  @media (max-width:620px){
+    .wrap{padding:18px 14px 40px;}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));}
+    .tab-btn{margin-right:5px;}
+    .barrow{grid-template-columns:minmax(0,1fr) minmax(50px,1fr) 48px; gap:5px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap cds">
+  <nav class="site-nav" aria-label="리포트 탐색"><a href="../">최신 리포트</a><a href="../archive/">지난 리포트</a></nav>
+
+  <!-- 헤더: 날짜와 월요일 주간 목록 안내를 채운다. 실제 출처별 확인 시각은 각 표와 각주에 적는다. -->
+  <header class="top">
+    <div class="eyebrow">천무스튜디오 · 트렌드 리포트</div>
+    <h1>2026년 12월 5일 (토)</h1>
+    <p>비전공자 대상 콘텐츠 소재 · 바이브코딩(AI에게 말로 시켜 서비스 만들기)과 업무자동화(반복 업무 자동화) · 매일 오전 9시 한국시간 수집 시작 · GitHub는 일간·주간·월간·주제 검색으로 나눠 정리했습니다</p>
+  </header>
+
+  <!-- KPI 4개: 오늘 GitHub 레포 수 / Product Hunt 신제품 수 / 연속 트렌딩(2일+) 레포 수 / 바이브코딩·업무자동화 해당 비중(%) -->
+  <!-- 비중 계산법: (GitHub 중 vibe 또는 auto 태그 수 + PH 중 vibe 또는 auto 태그 수) ÷ (GitHub 전체 수 + PH 전체 수) × 100, 소수점 없이 반올림 -->
+  <div class="kpis">
+    <div class="kpi info"><div class="label">오늘 GitHub 레포</div><div class="value">10<small> 개</small></div></div>
+    <div class="kpi info"><div class="label">Product Hunt 신제품</div><div class="value">10<small> 개</small></div></div>
+    <div class="kpi success"><div class="label">연속 트렌딩(2일+)</div><div class="value">1<small> 개</small></div></div>
+    <div class="kpi warning"><div class="label">GitHub·PH 독자 적합 비중</div><div class="value">60<small>%</small></div></div>
+  </div>
+
+  <!-- 상단 추천은 그날 수집한 모든 출처에서 독자 태그와 비전공자 활용도를 기준으로 3~6개 선정. 동일한 도구는 카드 하나에 확인된 출처 태그를 함께 표시. -->
+  <section>
+    <h2>오늘의 추천 콘텐츠 소재</h2>
+    <div class="cards">
+      <!-- .card 블록: rank("#N"), h3(링크), tags(출처 태그 .tag.src-gh/.tag.src-ph/.tag.src-hn/.tag.src-reddit 및 독자 태그), p(설명), p.why(추천 이유·체험 링크), p.posttitle(게시물 제목 아이디어) -->
+<div class="card"><div class="rank">#1</div><h3><a href="https://github.com/andrewyng/openworker" target="_blank" rel="noopener noreferrer">OpenWorker (Andrew Ng)</a></h3><div class="tags"><span class="tag src-gh">GitHub</span><span class="tag auto">업무자동화</span></div><p>조사·글쓰기·코드 검토 같은 일상 업무를 맡기는 데스크톱 AI 동료 앱입니다. 개발자용 SDK도 함께 있습니다.</p><p class="why">GitHub 일간 오늘 +297★, 전체 20,402★(MIT)입니다. README에서 내 컴퓨터에서 돌고 클라우드·로컬 모델을 고르며 작업마다 승인 여부를 정한다는 설명을 확인했습니다. 직접 설치해 보지 못했고 급증 이유도 확인하지 못했습니다. 체험: <a href="https://github.com/andrewyng/openworker" target="_blank" rel="noopener noreferrer">GitHub 저장소 보기</a></p><p class="posttitle">비전공자도 쓰는 데스크톱 AI 동료, 일상 업무 어디까지 맡길 수 있나</p></div>
+      <div class="card"><div class="rank">#2</div><h3><a href="https://www.threads.com/@info__sum/post/DghsQSwkiQt" target="_blank" rel="noopener noreferrer">정부·카카오 AI 에이전트 마켓플레이스</a></h3><div class="tags"><span class="tag src-threads">Threads</span><span class="tag auto">업무자동화</span></div><p>12월 4일 공개됐다는 “AI판 앱스토어”입니다. 자연어로 AI 에이전트를 찾아 쓰고 직접 만든 에이전트를 올릴 수 있다고 합니다.</p><p class="why">글쓴이는 여행 에이전트 등 12종이 등록·연계 예정이라 지금 모두 쓸 수 있는 것은 아니라고 적었습니다. 정부·카카오 원문과 서비스는 직접 확인하지 못했습니다.</p><p class="posttitle">정부가 연 AI 에이전트 앱스토어, 우리 업무에 쓸 만한 건 뭐가 있을까</p></div>
+      <div class="card"><div class="rank">#3</div><h3><a href="https://www.threads.com/@testingcatalog/post/DgixbfYG8bh" target="_blank" rel="noopener noreferrer">Claude 데스크톱 앱 업데이트</a></h3><div class="tags"><span class="tag src-threads">Threads</span><span class="tag vibe">바이브코딩</span></div><p>로컬 폴더용 CLAUDE.md를 Claude가 써 주고, 작업 중인 하위 에이전트에게 중간에 방향을 줄 수 있다는 업데이트 소식입니다.</p><p class="why">영어 AI 뉴스 계정의 정리이며 Anthropic 원문과 제공 범위(유료 요금제)는 직접 확인하지 못했습니다.</p><p class="posttitle">AI가 내 폴더 설명서(CLAUDE.md)를 대신 써 준다면</p></div>
+      <div class="card"><div class="rank">#4</div><h3><a href="https://www.reddit.com/r/SideProject/comments/1ycuvci/i_made_a_free_tool_to_make_your_ai_agent_use/" target="_blank" rel="noopener noreferrer">Tenured</a></h3><div class="tags"><span class="tag src-reddit">Reddit</span><span class="tag vibe">바이브코딩</span></div><p>AI 코딩 도구에 제품·마케팅·디자인·영업 전문가들의 최신 교훈을 건네는 무료 MCP 서버입니다.</p><p class="why">r/SideProject 주간 인기 글(추천 237, 댓글 14)입니다. 전문가 수천 명을 따라간다는 것과 무료라는 것은 작성자의 말이며 사이트와 품질은 직접 확인하지 못했습니다. 체험: <a href="https://asktenured.com/" target="_blank" rel="noopener noreferrer">글에 적힌 사이트 보기</a></p><p class="posttitle">AI가 마케팅 질문엔 뻔한 답만 할 때, 전문가의 교훈을 쥐여 주기</p></div>
+      <div class="card"><div class="rank">#5</div><h3><a href="https://www.reddit.com/r/vibecoding/comments/1ycw8an/make_your_coding_agent_break_your_app_before_your/" target="_blank" rel="noopener noreferrer">출시 전 점검 프롬프트</a></h3><div class="tags"><span class="tag src-reddit">Reddit</span><span class="tag vibe">바이브코딩</span></div><p>AI 코딩 에이전트에게 출시 전 앱의 점검·보안 확인을 시키는 프롬프트입니다. 테스트 환경만 쓰고, 증거 없이는 “통과”라고 하지 못하게 하며, 승인 전에는 고치지 않게 합니다.</p><p class="why">r/vibecoding 최신 글(추천 29, 댓글 7)이고 본문 앞부분을 읽었습니다. 규칙이 구체적이지만 실제 앱에서 효과가 있는지는 확인하지 못했습니다.</p><p class="posttitle">출시 전에 AI에게 내 앱을 부숴 보라고 시키는 프롬프트</p></div>
+      <div class="card"><div class="rank">#6</div><h3><a href="https://www.producthunt.com/products/finerd-split" target="_blank" rel="noopener noreferrer">finerd split</a></h3><div class="tags"><span class="tag src-ph">Product Hunt</span><span class="tag auto">업무자동화</span></div><p>단체 대화방에서 더치페이 정산을 맡는 AI 에이전트입니다.</p><p class="why">Product Hunt 12월 4일 목록 1위, 댓글 42, 추천 304입니다. 상세 페이지 제목은 확인했지만 정산 정확도와 지원 메신저는 확인하지 못했습니다. 체험: <a href="https://www.producthunt.com/products/finerd-split" target="_blank" rel="noopener noreferrer">Product Hunt 상세 보기</a></p><p class="posttitle">단톡방 정산을 AI에게 맡긴다면</p></div>
+      <div class="card"><div class="rank">#7</div><h3><a href="https://news.ycombinator.com/item?id=50713581" target="_blank" rel="noopener noreferrer">Draftmux</a></h3><div class="tags"><span class="tag src-hn">Show HN</span><span class="tag vibe">바이브코딩</span></div><p>AI가 쓴 PR 설명·이슈·Slack 공지를 실제 올라갈 모양의 미리보기를 보며 다듬는 편집기입니다.</p><p class="why">Show HN 포인트 233, 댓글 102(3일 전 글)입니다. 공개 사이트에서 소개와 설치 안내를 확인했습니다. 댓글에는 다듬어도 AI 문체가 남는다는 지적이 있고 직접 써 보지는 못했습니다. 체험: <a href="https://draftmux.raine.dev/" target="_blank" rel="noopener noreferrer">공개 사이트 보기</a></p><p class="posttitle">AI가 쓴 글이 티 날 때, 보내기 전에 다듬는 도구</p></div>
+      <div class="card"><div class="rank">#8</div><h3><a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">mattpocock/skills</a></h3><div class="tags"><span class="tag src-gh">GitHub</span><span class="tag vibe">바이브코딩</span></div><p>엔지니어가 매일 쓰는 AI 에이전트용 스킬(작업 지침) 묶음입니다. 작고 조합하기 쉽게 설계했다고 소개합니다.</p><p class="why">GitHub 일간 오늘 +694★, 전체 339,514★(MIT)입니다. 만든 사람이 “바이브코딩이 아닌 진짜 개발”용이라고 밝혀 코딩 경험이 있는 쪽에 더 맞습니다. 급증 이유는 확인하지 못했습니다. 체험: <a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">GitHub 저장소 보기</a></p><p class="posttitle">“바이브코딩 말고 진짜 개발”용 스킬 묶음에서 비전공자가 참고할 점</p></div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="github">GitHub Trending</button>
+    <button class="tab-btn" data-tab="ph">Product Hunt</button>
+    <button class="tab-btn" data-tab="hn">Show HN</button>
+    <button class="tab-btn" data-tab="reddit">Reddit</button>
+    <button class="tab-btn" data-tab="threads">Threads</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-github">
+    <div class="subtabs">
+      <button class="subtab-btn active" data-sub="gd">일간</button>
+      <button class="subtab-btn" data-sub="gw">주간</button>
+      <button class="subtab-btn" data-sub="gm">월간</button>
+      <button class="subtab-btn" data-sub="gt">주제 검색</button>
+    </div>
+    <div class="subtab-panel active" id="sub-gd"><section><h2>GitHub Trending 일간 전체 언어 (10개)</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>레포</th><th class="num">오늘★</th><th class="num">전체★</th><th>연속</th><th>독자</th><th>활용도</th><th>설명</th></tr></thead><tbody>
+<tr><td>1</td><td class="repo"><a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">mattpocock/skills</a></td><td class="num">694</td><td class="num">339,514</td><td><span class="streak-badge">1일째+</span></td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid" title="스킬을 내려받아 쓰는 도구라 코딩 경험이 있는 쪽에 더 맞습니다"><span class="dot"></span>중</span></td><td class="desc">엔지니어가 매일 쓰는 AI 에이전트용 스킬(작업 지침) 묶음입니다. 만든 사람은 “바이브코딩이 아닌 진짜 개발”용이라 소개하고, 작고 조합하기 쉽게 설계했다고 합니다.<br><small>어제 목록에 없던 항목 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+<tr><td>2</td><td class="repo"><a href="https://github.com/bitcoin/bitcoin" target="_blank" rel="noopener noreferrer">bitcoin/bitcoin</a></td><td class="num">49</td><td class="num">91,018</td><td><span class="streak-badge">1일째+</span></td><td><span class="tag ref">참고</span></td><td><span class="fit low" title="비트코인 노드 개발 저장소라 업무자동화와 거리가 멉니다"><span class="dot"></span>하</span></td><td class="desc">Bitcoin Core의 개발 저장소입니다. 비트코인 네트워크의 블록과 거래를 내려받아 검증하는 프로그램(MIT)입니다.<br><small>어제 목록에 없던 항목 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+<tr><td>3</td><td class="repo"><a href="https://github.com/thesysdev/openui" target="_blank" rel="noopener noreferrer">thesysdev/openui</a></td><td class="num">231</td><td class="num">17,168</td><td><span class="streak-badge">1일째+</span></td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid" title="개발자용 프레임워크라 설치와 코딩이 필요합니다"><span class="dot"></span>중</span></td><td class="desc">AI가 글 대신 화면(UI) 구성요소를 실시간으로 만들어 보여 주게 하는 오픈 표준과 프레임워크입니다. React·Vue·Svelte·Angular용이 있다고 소개합니다.<br><small>어제 목록에 없던 항목 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+<tr><td>4</td><td class="repo"><a href="https://github.com/andrewyng/openworker" target="_blank" rel="noopener noreferrer">andrewyng/openworker</a></td><td class="num">297</td><td class="num">20,402</td><td><span class="streak-badge">1일째+</span></td><td><span class="tag auto">업무자동화</span></td><td><span class="fit high" title="설치형 데스크톱 앱이라 코딩 없이 시도해 볼 수 있습니다"><span class="dot"></span>상</span></td><td class="desc">조사·글쓰기·코드 검토 같은 일상 업무를 맡기는 데스크톱 AI 동료 앱입니다. 내 컴퓨터에서 돌고 클라우드·로컬 모델을 고르며 작업마다 승인 여부를 정합니다. 개발자용 SDK도 있습니다.<br><small>어제 목록에 없던 항목 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+<tr><td>5</td><td class="repo"><a href="https://github.com/Universidade-Livre/ciencia-da-computacao" target="_blank" rel="noopener noreferrer">Universidade-Livre/ciencia-da-computacao</a></td><td class="num">59</td><td class="num">21,304</td><td><span class="streak-badge">1일째+</span></td><td><span class="tag ref">참고</span></td><td><span class="fit low" title="포르투갈어 학습 자료입니다"><span class="dot"></span>하</span></td><td class="desc">포르투갈어로 된 컴퓨터공학 독학 학습 경로 모음입니다.<br><small>어제 목록에 없던 항목 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+<tr><td>6</td><td class="repo"><a href="https://github.com/ravindu644/Droidspaces-OSS" target="_blank" rel="noopener noreferrer">ravindu644/Droidspaces-OSS</a></td><td class="num">135</td><td class="num">3,070</td><td><span class="streak-badge">1일째+</span></td><td><span class="tag ref">참고</span></td><td><span class="fit low" title="루팅한 안드로이드나 리눅스 지식이 필요합니다"><span class="dot"></span>하</span></td><td class="desc">루팅한 안드로이드 폰이나 리눅스 PC에서 리눅스 배포판을 컨테이너로 돌리는 가벼운 도구입니다. 에뮬레이션이나 가상 머신을 쓰지 않는다고 합니다.<br><small>어제 목록에 없던 항목 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+<tr><td>7</td><td class="repo"><a href="https://github.com/Infisical/infisical" target="_blank" rel="noopener noreferrer">Infisical/infisical</a></td><td class="num">66</td><td class="num">31,341</td><td><span class="streak-badge">1일째+</span></td><td><span class="tag ref">참고</span></td><td><span class="fit low" title="보안 인프라 운영자용입니다"><span class="dot"></span>하</span></td><td class="desc">API 키 같은 비밀값·인증서·접근 권한을 한곳에서 관리하는 오픈소스 보안 플랫폼입니다. AI 에이전트의 접근 관리도 다룬다고 합니다.<br><small>어제 목록에 없던 항목 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+<tr><td>8</td><td class="repo"><a href="https://github.com/cursor/plugins" target="_blank" rel="noopener noreferrer">cursor/plugins</a></td><td class="num">279</td><td class="num">21,646</td><td><span class="streak-badge">18일째+</span></td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid" title="Cursor 사용자는 어떤 반복 작업을 추가 기능에 맡길 수 있는지 살펴볼 수 있습니다."><span class="dot"></span>중</span></td><td class="desc">Cursor에서 쓰는 공식 추가 기능과 이를 만드는 규칙을 모아 둡니다.<br><small>변화 없음(어제와 동일) · 주간·월간에도 있음: 주간 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+<tr><td>9</td><td class="repo"><a href="https://github.com/ChromeDevTools/chrome-devtools-mcp" target="_blank" rel="noopener noreferrer">ChromeDevTools/chrome-devtools-mcp</a></td><td class="num">158</td><td class="num">60,596</td><td><span class="streak-badge">1일째+</span></td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid" title="Node 설치와 AI 도구 설정이 필요합니다"><span class="dot"></span>중</span></td><td class="desc">코딩용 AI(Claude, Cursor 등)가 실제 크롬 브라우저를 조작하고 오류·네트워크·성능을 점검하게 해 주는 크롬 개발자 도구 연결(MCP)입니다. 브라우저 내용이 AI에 노출되므로 개인정보에 주의하라는 안내가 있습니다.<br><small>어제 목록에 없던 항목 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+<tr><td>10</td><td class="repo"><a href="https://github.com/TauricResearch/TradingAgents" target="_blank" rel="noopener noreferrer">TauricResearch/TradingAgents</a></td><td class="num">215</td><td class="num">125,086</td><td><span class="streak-badge">1일째+</span></td><td><span class="tag ref">참고</span></td><td><span class="fit low" title="금융 연구용 프레임워크이며 투자 판단용이 아닙니다"><span class="dot"></span>하</span></td><td class="desc">여러 AI 에이전트가 역할을 나눠 금융 시장을 분석하는 연구 프레임워크입니다. README 앞부분만 읽었고 투자 판단용으로 소개하지 않습니다.<br><small>어제 목록에 없던 항목 · 순위에 오른 직접적인 이유는 확인되지 않았습니다.</small></td></tr>
+</tbody></table></div>
+    <p class="barnote">2026-12-05 09:10:39 KST 확인 · 일간 10개가 어제와 일부 다릅니다(신규: mattpocock/skills, bitcoin/bitcoin, thesysdev/openui, andrewyng/openworker, Universidade-Livre/ciencia-da-computacao, ravindu644/Droidspaces-OSS, Infisical/infisical, ChromeDevTools/chrome-devtools-mcp, TauricResearch/TradingAgents). 연속 일수는 어제 기록에 하루를 더한 최소값이고, 새로 오른 항목은 1일째로 셉니다. 어제 목록에 있던 항목의 독자 태그·활용도는 이전 편집 판단을 이어받았고, 새 항목은 09:10 KST 전후에 README 앞부분을 읽고 정했습니다.</p></section></div>
+    <div class="subtab-panel" id="sub-gw"><section><h2>GitHub Trending 주간 전체 언어 (14개)</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>레포</th><th class="num">주간★</th><th class="num">전체★</th><th>독자</th><th>활용도</th><th>설명</th></tr></thead><tbody>
+<tr><td>1</td><td class="repo"><span class="streak-badge new">신규</span> <a href="https://github.com/anthropics/formal-math" target="_blank" rel="noopener noreferrer">anthropics/formal-math</a></td><td class="num">761</td><td class="num">1,912</td><td><span class="tag ref">참고</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">Anthropic이 공개한 Lean 4 수학 증명(기계 검증) 프로젝트 모음입니다. 폴더마다 독립된 프로젝트입니다.</td></tr>
+<tr><td>2</td><td class="repo"><span class="streak-badge new">신규</span> <span class="streak-badge">월간 동시</span> <a href="https://github.com/p-e-w/heretic" target="_blank" rel="noopener noreferrer">p-e-w/heretic</a></td><td class="num">2,050</td><td class="num">45,487</td><td><span class="tag ref">참고</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">언어 모델의 검열·안전장치를 제거하는 도구라 소개하지 않았습니다. README에 저장소가 보관(아카이브) 처리됐다는 안내가 있습니다.</td></tr>
+<tr><td>3</td><td class="repo"><span class="streak-badge">월간 동시</span> <a href="https://github.com/elementalsouls/Claude-BugHunter" target="_blank" rel="noopener noreferrer">elementalsouls/Claude-BugHunter</a></td><td class="num">9,864</td><td class="num">35,288</td><td><span class="tag ref">참고</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">Claude Code에서 보안 전문가의 검토를 돕는 기능 모음입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람</small></td></tr>
+<tr><td>4</td><td class="repo"><a href="https://github.com/zhouxiaoka/autoclip" target="_blank" rel="noopener noreferrer">zhouxiaoka/autoclip</a></td><td class="num">4,676</td><td class="num">22,076</td><td><span class="tag auto">업무자동화</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">영상·링크·라이브를 올리면 바로 올릴 수 있는 짧은 클립으로 잘라 주는 로컬 우선 오픈소스 도구(OpusClip 대안)입니다. 자막·표지·제목과 AI 에이전트용 MCP도 있다고 소개합니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>5</td><td class="repo"><span class="streak-badge">월간 동시</span> <a href="https://github.com/mvanhorn/last30days-skill" target="_blank" rel="noopener noreferrer">mvanhorn/last30days-skill</a></td><td class="num">4,550</td><td class="num">80,678</td><td><span class="tag auto">업무자동화</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">최근 30일의 Reddit·X·YouTube 등을 조사해 정리해 주는 AI 기능입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람</small></td></tr>
+<tr><td>6</td><td class="repo"><span class="streak-badge new">신규</span> <a href="https://github.com/VoltAgent/awesome-design-md" target="_blank" rel="noopener noreferrer">VoltAgent/awesome-design-md</a></td><td class="num">3,289</td><td class="num">133,410</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit high"><span class="dot"></span>상</span></td><td class="desc">유명 사이트의 디자인 규칙을 정리한 DESIGN.md 파일 모음입니다. 프로젝트에 넣고 AI에게 “이런 느낌으로 만들어 줘”라고 하면 화면 디자인이 일관되게 나온다고 소개합니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>7</td><td class="repo"><a href="https://github.com/cathrynlavery/diagram-design" target="_blank" rel="noopener noreferrer">cathrynlavery/diagram-design</a></td><td class="num">4,880</td><td class="num">79,176</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">AI 에이전트용 스킬로, 브랜드에 맞춘 다이어그램을 HTML+SVG 파일 하나로 그려 줍니다. 다이어그램 54종이 있다고 소개합니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>8</td><td class="repo"><span class="streak-badge">월간 동시</span> <a href="https://github.com/HKUDS/CLI-Anything" target="_blank" rel="noopener noreferrer">HKUDS/CLI-Anything</a></td><td class="num">4,236</td><td class="num">70,976</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">모든 소프트웨어를 AI 에이전트가 다루기 쉬운 명령줄(CLI)로 바꾸자는 프로젝트입니다. README 앞부분만 읽었습니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>9</td><td class="repo"><span class="streak-badge">월간 동시</span> <a href="https://github.com/obra/superpowers" target="_blank" rel="noopener noreferrer">obra/superpowers</a></td><td class="num">6,175</td><td class="num">332,834</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">코딩 에이전트용 개발 방법론과 스킬 묶음입니다. Claude Code, Codex, Cursor 등 여러 도구용 설치법이 있습니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>10</td><td class="repo"><span class="streak-badge">월간 동시</span> <a href="https://github.com/google-labs-code/stitch-skills" target="_blank" rel="noopener noreferrer">google-labs-code/stitch-skills</a></td><td class="num">2,963</td><td class="num">16,471</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">AI 코딩 도구가 디자인 도구 Stitch를 쓰도록 돕는 기능 모음입니다.<br><small>README 미열람</small></td></tr>
+<tr><td>11</td><td class="repo"><span class="streak-badge new">신규</span> <a href="https://github.com/stablyai/orca" target="_blank" rel="noopener noreferrer">stablyai/orca</a></td><td class="num">14,211</td><td class="num">156,446</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">내 구독으로 Claude Code·Codex 등 코딩 봇 여러 개를 함께 돌리게 한다고 소개하는 도구입니다. README 앞부분만 읽었습니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>12</td><td class="repo"><a href="https://github.com/toeverything/AFFiNE" target="_blank" rel="noopener noreferrer">toeverything/AFFiNE</a></td><td class="num">3,257</td><td class="num">82,390</td><td><span class="tag auto">업무자동화</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">Notion·Miro의 대안으로, 글쓰기·그리기·계획을 한곳에서 하는 개인정보 중심·로컬 우선 오픈소스 지식 도구입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>13</td><td class="repo"><span class="streak-badge new">신규</span> <a href="https://github.com/yc-software/qm" target="_blank" rel="noopener noreferrer">yc-software/qm</a></td><td class="num">440</td><td class="num">16,260</td><td><span class="tag auto">업무자동화</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">Slack과 웹에서 팀이 함께 쓰는 AI 에이전트 도구입니다. 내 클라우드에 설치해 내 모델·키로 운영하며 개발자의 설치 작업이 필요합니다.</td></tr>
+<tr><td>14</td><td class="repo"><span class="streak-badge">일간 동시</span> <a href="https://github.com/cursor/plugins" target="_blank" rel="noopener noreferrer">cursor/plugins</a></td><td class="num">1,667</td><td class="num">21,646</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">Cursor 편집기용 공식 플러그인 모음입니다. 스킬 지도·연습 계획·학습 회고 같은 항목이 README에 나옵니다.</td></tr>
+</tbody></table></div>
+    <p class="barnote">2026-12-05 09:07:29 KST 확인 · 신규 표시는 지난 리포트 기록에 없던 저장소입니다. 이번 주 신규는 anthropics/formal-math, p-e-w/heretic, VoltAgent/awesome-design-md, stablyai/orca, yc-software/qm입니다. 여러 기준에 함께 오른 항목: heretic, Claude-BugHunter, last30days-skill, CLI-Anything, superpowers, stitch-skills, plugins.</p></section></div>
+    <div class="subtab-panel" id="sub-gm"><section><h2>GitHub Trending 월간 전체 언어 (18개)</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>레포</th><th class="num">월간★</th><th class="num">전체★</th><th>독자</th><th>활용도</th><th>설명</th></tr></thead><tbody>
+<tr><td>1</td><td class="repo"><span class="streak-badge">주간 동시</span> <a href="https://github.com/elementalsouls/Claude-BugHunter" target="_blank" rel="noopener noreferrer">elementalsouls/Claude-BugHunter</a></td><td class="num">29,974</td><td class="num">35,288</td><td><span class="tag ref">참고</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">Claude Code에서 보안 전문가의 검토를 돕는 기능 모음입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람</small></td></tr>
+<tr><td>2</td><td class="repo"><a href="https://github.com/backnotprop/plannotator" target="_blank" rel="noopener noreferrer">backnotprop/plannotator</a></td><td class="num">6,704</td><td class="num">16,504</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">AI 에이전트가 세운 계획과 문서를 사람이 읽고 메모하며 검토하는 작업 공간입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>3</td><td class="repo"><span class="streak-badge">주간 동시</span> <a href="https://github.com/google-labs-code/stitch-skills" target="_blank" rel="noopener noreferrer">google-labs-code/stitch-skills</a></td><td class="num">7,782</td><td class="num">16,471</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">AI 코딩 도구가 디자인 도구 Stitch를 쓰도록 돕는 기능 모음입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람</small></td></tr>
+<tr><td>4</td><td class="repo"><a href="https://github.com/anthropics/skills" target="_blank" rel="noopener noreferrer">anthropics/skills</a></td><td class="num">17,628</td><td class="num">204,404</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">Claude가 필요할 때 불러 쓰는 지시·스크립트 묶음(스킬)을 모아 둔 Anthropic 공식 저장소입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>5</td><td class="repo"><a href="https://github.com/milind-soni/OpenMausBot" target="_blank" rel="noopener noreferrer">milind-soni/OpenMausBot</a></td><td class="num">18,877</td><td class="num">30,607</td><td><span class="tag ref">미확인</span></td><td>미확인</td><td class="desc">봇이 쓸 수 있는 가상 컴퓨터를 갖춘 오픈소스 Grok 봇 대안입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람</small></td></tr>
+<tr><td>6</td><td class="repo"><span class="streak-badge">주간 동시</span> <a href="https://github.com/mvanhorn/last30days-skill" target="_blank" rel="noopener noreferrer">mvanhorn/last30days-skill</a></td><td class="num">14,334</td><td class="num">80,678</td><td><span class="tag auto">업무자동화</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">최근 30일의 Reddit·X·YouTube 등을 조사해 정리해 주는 AI 기능입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람</small></td></tr>
+<tr><td>7</td><td class="repo"><span class="streak-badge">주간 동시</span> <a href="https://github.com/HKUDS/CLI-Anything" target="_blank" rel="noopener noreferrer">HKUDS/CLI-Anything</a></td><td class="num">12,922</td><td class="num">70,976</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">모든 소프트웨어를 AI 에이전트가 다루기 쉬운 명령줄(CLI)로 바꾸자는 프로젝트입니다. README 앞부분만 읽었습니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>8</td><td class="repo"><a href="https://github.com/pingdotgg/t3code" target="_blank" rel="noopener noreferrer">pingdotgg/t3code</a></td><td class="num">44,283</td><td class="num">89,476</td><td><span class="tag ref">미확인</span></td><td>미확인</td><td class="desc">Claude Code·Codex 등을 어느 컴퓨터나 폰에서 조종하는 도구입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람</small></td></tr>
+<tr><td>9</td><td class="repo"><a href="https://github.com/sherlock-project/sherlock" target="_blank" rel="noopener noreferrer">sherlock-project/sherlock</a></td><td class="num">25,867</td><td class="num">121,070</td><td><span class="tag ref">미확인</span></td><td>미확인</td><td class="desc">사용자 이름으로 여러 SNS 계정을 찾아 주는 도구입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람</small></td></tr>
+<tr><td>10</td><td class="repo"><span class="streak-badge new">신규</span> <span class="streak-badge">주간 동시</span> <a href="https://github.com/p-e-w/heretic" target="_blank" rel="noopener noreferrer">p-e-w/heretic</a></td><td class="num">6,402</td><td class="num">45,487</td><td><span class="tag ref">참고</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">언어 모델의 검열·안전장치를 제거하는 도구라 소개하지 않았습니다. README에 저장소가 보관(아카이브) 처리됐다는 안내가 있습니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>11</td><td class="repo"><span class="streak-badge new">신규</span> <a href="https://github.com/NVIDIA/auto-ontology" target="_blank" rel="noopener noreferrer">NVIDIA/auto-ontology</a></td><td class="num">15,591</td><td class="num">19,187</td><td><span class="tag ref">참고</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">회사 데이터의 개념·계산법·출처를 정리한 “온톨로지(의미 지도)”의 초안을 기존 자료에서 만들어 AI 분석의 신뢰도를 높이는 파이썬 라이브러리입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>12</td><td class="repo"><a href="https://github.com/kajisho5/ffmpeg-skill" target="_blank" rel="noopener noreferrer">kajisho5/ffmpeg-skill</a></td><td class="num">9,734</td><td class="num">14,276</td><td><span class="tag auto">업무자동화</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">AI 코딩 도구가 내 컴퓨터에서 영상을 자르고 붙이는 편집 기능 모음입니다. 클라우드·API 키가 필요 없다고 안내합니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>13</td><td class="repo"><a href="https://github.com/tradermonty/claude-trading-skills" target="_blank" rel="noopener noreferrer">tradermonty/claude-trading-skills</a></td><td class="num">6,149</td><td class="num">9,765</td><td><span class="tag ref">참고</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">주식 투자자가 Claude Code로 시장을 분석할 때 쓰는 기능 모음입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람</small></td></tr>
+<tr><td>14</td><td class="repo"><a href="https://github.com/vercel-labs/agent-browser" target="_blank" rel="noopener noreferrer">vercel-labs/agent-browser</a></td><td class="num">10,163</td><td class="num">55,524</td><td><span class="tag ref">참고</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">AI 에이전트가 터미널 명령으로 웹 브라우저를 조작하게 하는 도구입니다. 개발자용입니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>15</td><td class="repo"><span class="streak-badge new">신규</span> <a href="https://github.com/google/elephant-goldfish-model" target="_blank" rel="noopener noreferrer">google/elephant-goldfish-model</a></td><td class="num">13,408</td><td class="num">24,986</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">AI 비서용 오픈소스 플러그인입니다. 코끼리(맥락을 기억해 명세 초안 작성)와 금붕어(앞선 대화 없이 초안 검토) 역할로 소프트웨어 설계 문서를 만들고 검토합니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>16</td><td class="repo"><span class="streak-badge">주간 동시</span> <a href="https://github.com/obra/superpowers" target="_blank" rel="noopener noreferrer">obra/superpowers</a></td><td class="num">24,626</td><td class="num">332,834</td><td><span class="tag vibe">바이브코딩</span></td><td><span class="fit mid"><span class="dot"></span>중</span></td><td class="desc">코딩 에이전트용 개발 방법론과 스킬 묶음입니다. Claude Code, Codex, Cursor 등 여러 도구용 설치법이 있습니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>17</td><td class="repo"><span class="streak-badge new">신규</span> <a href="https://github.com/ZhuLinsen/daily_stock_analysis" target="_blank" rel="noopener noreferrer">ZhuLinsen/daily_stock_analysis</a></td><td class="num">8,748</td><td class="num">75,975</td><td><span class="tag ref">참고</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">LLM으로 여러 시장의 주식을 분석하고 결과를 자동 전송하는 중국어 시스템입니다. 투자 용도라 소개하지 않았습니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td>18</td><td class="repo"><span class="streak-badge new">신규</span> <a href="https://github.com/LadybirdBrowser/ladybird" target="_blank" rel="noopener noreferrer">LadybirdBrowser/ladybird</a></td><td class="num">3,790</td><td class="num">70,442</td><td><span class="tag ref">참고</span></td><td><span class="fit low"><span class="dot"></span>하</span></td><td class="desc">독립 엔진으로 만드는 웹 브라우저입니다. 알파 단계라 일부 사이트가 안 되고 가끔 멈춘다고 안내합니다.<br><small>스타가 한 달 안에 크게 늘었지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+</tbody></table></div>
+    <p class="barnote">2026-12-05 09:07:30 KST 확인 · 월간 신규는 p-e-w/heretic, NVIDIA/auto-ontology, google/elephant-goldfish-model, ZhuLinsen/daily_stock_analysis, LadybirdBrowser/ladybird입니다. 스타 증가가 큰 항목은 급증 원인을 확인하지 못했습니다. README를 읽지 않은 항목은 독자·활용도를 미확인으로 표시했습니다.</p></section></div>
+    <div class="subtab-panel" id="sub-gt"><section><h2>주제 검색: 최근 30일 새 저장소, 스타 상위 (claude-code · ai-agent · automation · vibe-coding)</h2>
+    <div class="tablewrap"><table><thead><tr><th>레포</th><th>주제</th><th>생성일</th><th class="num">스타</th><th>설명</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/erkamyaman/rust-anything" target="_blank" rel="noopener noreferrer">erkamyaman/rust-anything</a></td><td>claude-code</td><td>2026-11-16</td><td class="num">14,007</td><td class="desc">앱을 원본과 대조하며 조금씩 러스트 언어로 다시 쓰는 코딩 AI용 기능입니다.<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람 · 독자·활용도 미확인</small></td></tr>
+<tr><td><a href="https://github.com/ersinkoc/phonebox" target="_blank" rel="noopener noreferrer">ersinkoc/phonebox</a></td><td>claude-code</td><td>2026-11-07</td><td class="num">11,993</td><td class="desc">안 쓰는 안드로이드 폰을 책상 위 제어판으로 바꿔 주는 도구입니다.<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td><a href="https://github.com/EL4CTEO/fast-anything" target="_blank" rel="noopener noreferrer">EL4CTEO/fast-anything</a></td><td>claude-code</td><td>2026-11-21</td><td class="num">6,448</td><td class="desc">앱에서 느린 5% 기능만 골라 러스트로 바꾸고 결과가 같은지 확인한 뒤 교체하는 코딩 AI용 기능입니다.<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td><a href="https://github.com/nexu-io/opengame" target="_blank" rel="noopener noreferrer">nexu-io/opengame</a></td><td>claude-code, vibe-coding</td><td>2026-11-25</td><td class="num">5,455</td><td class="desc">게임을 만드는 AI 에이전트와 리믹스용 게임 100여 개를 모은 도구입니다.<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람 · 독자·활용도 미확인</small></td></tr>
+<tr><td><a href="https://github.com/XinaTian/MROffice" target="_blank" rel="noopener noreferrer">XinaTian/MROffice</a></td><td>claude-code, ai-agent</td><td>2026-11-10</td><td class="num">5,045</td><td class="desc">마이크로소프트 오피스와 비슷한 오픈소스 AI 오피스 편집기입니다.<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람 · 독자·활용도 미확인</small></td></tr>
+<tr><td><a href="https://github.com/simplexai-labs/linger" target="_blank" rel="noopener noreferrer">simplexai-labs/linger</a></td><td>ai-agent</td><td>2026-11-10</td><td class="num">6,112</td><td class="desc">내 컴퓨터에서 도는 오픈소스 개인 AI 에이전트입니다. 설명에는 Claude급 두뇌를 내 PC에서 돌린다고 하나 확인하지 못했습니다.<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td><a href="https://github.com/INK-Q/agy-fast" target="_blank" rel="noopener noreferrer">INK-Q/agy-fast</a></td><td>ai-agent</td><td>2026-11-19</td><td class="num">3,998</td><td class="desc">구글 Antigravity에서 AI 호출 횟수와 토큰을 줄인다는 보조 플러그인입니다.<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람 · 독자·활용도 미확인</small></td></tr>
+<tr><td><a href="https://github.com/DIYgod/pinky" target="_blank" rel="noopener noreferrer">DIYgod/pinky</a></td><td>ai-agent</td><td>2026-11-06</td><td class="num">3,030</td><td class="desc">AI가 내 아이폰·안드로이드 폰을 쓰게 하되 사람이 지켜보며 승인하는 도구입니다.<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small></td></tr>
+<tr><td><a href="https://github.com/w01fb0ss/PiBot" target="_blank" rel="noopener noreferrer">w01fb0ss/PiBot</a></td><td>ai-agent</td><td>2026-11-21</td><td class="num">847</td><td class="desc">내 컴퓨터에서 도는 오픈소스 AI 에이전트 팀 앱입니다. 이름 붙인 봇 여러 개가 계획하고 명령을 실행하고 파일을 고치며, 위험한 단계는 승인을 기다립니다.</td></tr>
+<tr><td><a href="https://github.com/CzzzzzzJ/mdldm-maitian" target="_blank" rel="noopener noreferrer">CzzzzzzJ/mdldm-maitian</a></td><td>automation</td><td>2026-11-14</td><td class="num">2,720</td><td class="desc">여러 영상 플랫폼 게시와 성과 확인을 한곳에서 하는 도구입니다(중국어).<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람 · 독자·활용도 미확인</small></td></tr>
+<tr><td><a href="https://github.com/Fanqi89/dsh-craft-anything" target="_blank" rel="noopener noreferrer">Fanqi89/dsh-craft-anything</a></td><td>automation</td><td>2026-11-06</td><td class="num">514</td><td class="desc">DeepSeek Harness라는 코딩 AI 도구에 Craft Anything 기능을 붙여 주는 개발자용 플러그인입니다(설명 일부 중국어).<br><small>README 미열람 · 독자·활용도 미확인</small></td></tr>
+<tr><td><a href="https://github.com/waw666waw666/RegisterHub" target="_blank" rel="noopener noreferrer">waw666waw666/RegisterHub</a></td><td>automation</td><td>2026-11-16</td><td class="num">458</td><td class="desc">여러 사이트에 계정을 자동으로 만드는 중국어 자동화 도구입니다. 계정 대량 생성은 약관 위반 위험이 있어 소개 대상에서 뺐습니다.</td></tr>
+<tr><td><a href="https://github.com/brunnojob/reporelief" target="_blank" rel="noopener noreferrer">brunnojob/reporelief</a></td><td>automation</td><td>2026-11-06</td><td class="num">292</td><td class="desc">저장소 유지보수를 근거 있는 실행 계획으로 바꿔 주는 로컬 우선 도구(명령줄 + 브라우저 작업대)입니다.</td></tr>
+<tr><td><a href="https://github.com/achun1107/xianyu-auto-listing" target="_blank" rel="noopener noreferrer">achun1107/xianyu-auto-listing</a></td><td>automation</td><td>2026-11-13</td><td class="num">292</td><td class="desc">중국 중고 거래 앱 샤오위(Goofish)에 상품 등록을 자동으로 해 주는 중국어 도구입니다. 대리구매·티켓 거래용이라 소개하지 않았습니다.<br><small>README 미열람 · 독자·활용도 미확인</small></td></tr>
+<tr><td><a href="https://github.com/erkamyaman/unslop-anything" target="_blank" rel="noopener noreferrer">erkamyaman/unslop-anything</a></td><td>vibe-coding</td><td>2026-11-09</td><td class="num">2,890</td><td class="desc">AI가 만든 티가 나는 화면을 찾아 고치는 코딩 AI용 기능입니다.<br><small>한 달 만에 스타가 크게 쌓였지만 급증 원인은 확인하지 못했습니다.</small><br><small>README 미열람 · 독자·활용도 미확인</small></td></tr>
+<tr><td><a href="https://github.com/fengyiqicoder/awesome-fable-5.2" target="_blank" rel="noopener noreferrer">fengyiqicoder/awesome-fable-5.2</a></td><td>vibe-coding</td><td>2026-11-10</td><td class="num">1,928</td><td class="desc">Claude Fable 5.2로 만든 게임·3D 세계·웹페이지 중 직접 열어 볼 수 있는 작품 273개와 영상 데모 161개를 모은 목록입니다.</td></tr>
+<tr><td><a href="https://github.com/scrolltide/ai-studio-skill" target="_blank" rel="noopener noreferrer">scrolltide/ai-studio-skill</a></td><td>vibe-coding</td><td>2026-11-23</td><td class="num">595</td><td class="desc">스크롤하면 장면이 움직이는 웹사이트를 Claude가 만들게 하는 무료 스킬입니다. 무료 샘플 9개가 들어 있습니다.</td></tr>
+<tr><td><a href="https://github.com/op7418/guizang-game-skill" target="_blank" rel="noopener noreferrer">op7418/guizang-game-skill</a></td><td>vibe-coding</td><td>2026-11-11</td><td class="num">551</td><td class="desc">AI로 브라우저에서 즐기는 3D 액션 게임을 만들게 하는 기능입니다(중국어).<br><small>README 미열람 · 독자·활용도 미확인</small></td></tr>
+</tbody></table></div>
+    <p class="barnote">GitHub 검색(2026-12-05 09:07:31 KST, `topic:` + 최근 30일 `created:`, 스타순 5개씩)입니다. Trending 순위가 아닙니다. README를 읽은 항목은 직접 읽은 항목 9개입니다.</p></section></div>
+  </div>
+
+  <div class="tab-panel" id="tab-ph">
+
+    <!-- Product Hunt: GitHub과 성격이 달라서 탭으로 분리, 표 구조는 동일한 규칙 재사용 -->
+    <section>
+      <h2>오늘의 프로덕트헌트 신제품 (Top 10)</h2>
+      <p class="note">GitHub은 오픈소스 코드·라이브러리 중심이라 개발자 느낌이 강한 반면, Product Hunt는 바로 써볼 수 있는 완성된 서비스·앱이 많아 비전공자 콘텐츠에 보완적입니다.</p>
+      <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>제품</th><th>카테고리</th><th class="num">오늘 추천수</th><th class="num">댓글</th><th>독자</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <!-- 행마다: td.repo에 제품명과 공식 목록에서 확인한 제품·출시 상세 링크, 카테고리, 추천수, 댓글 수, 독자 태그, 설명. 상세를 확인할 수 없으면 제품명은 링크 없는 텍스트로 표시. 상단 추천 카드에도 같은 상세 링크를 사용. -->
+<tr><td>1</td><td class="repo"><a href="https://www.producthunt.com/products/finerd-split" target="_blank" rel="noopener noreferrer">finerd split</a></td><td>Productivity · Personal Finance · MCP</td><td class="num">304</td><td class="num">42</td><td><span class="tag auto">업무자동화</span></td><td class="desc">단체 대화방에서 더치페이 정산을 맡는 AI 에이전트입니다. 목록에 MCP 지원 표시가 있습니다.</td></tr>
+<tr><td>2</td><td class="repo"><a href="https://www.producthunt.com/products/soduwork" target="_blank" rel="noopener noreferrer">SoduWork</a></td><td>Productivity · Open Source · Artificial Intelligence</td><td class="num">265</td><td class="num">60</td><td><span class="tag auto">업무자동화</span></td><td class="desc">어떤 직무든 쓸 수 있는 AI라고 소개하는 오픈소스 업무 도구입니다.</td></tr>
+<tr><td>3</td><td class="repo"><a href="https://www.producthunt.com/products/mozilla-ai" target="_blank" rel="noopener noreferrer">Otari by Mozilla AI</a></td><td>Open Source · Developer Tools · Artificial Intelligence</td><td class="num">233</td><td class="num">20</td><td><span class="tag ref">참고</span></td><td class="desc">AI 에이전트에 필요한 모델과 도구를 한곳에서 연결해 준다는 Mozilla AI의 오픈소스 도구입니다.</td></tr>
+<tr><td>4</td><td class="repo"><a href="https://www.producthunt.com/products/pictory" target="_blank" rel="noopener noreferrer">Pictory</a></td><td>Marketing · Artificial Intelligence · Video · MCP</td><td class="num">167</td><td class="num">23</td><td><span class="tag auto">업무자동화</span></td><td class="desc">Pictory·Claude·ChatGPT 안에서 완성된 영상을 만드는 서비스입니다. 상세 페이지는 미리보기를 직접 고칠 수 있는 AI 영상 에이전트라고 소개합니다.</td></tr>
+<tr><td>5</td><td class="repo">Google Search Console AI Insights</td><td>Analytics · SEO · Artificial Intelligence</td><td class="num">148</td><td class="num">7</td><td><span class="tag auto">업무자동화</span></td><td class="desc">내 웹사이트가 구글 AI 검색에서 얼마나 보이는지 추적하는 기능입니다. 연결된 상세 페이지 이름이 달라(Google) 링크를 넣지 않았습니다.</td></tr>
+<tr><td>6</td><td class="repo">Rho SAFEs</td><td>Fintech · Tech · Fundraising · MCP</td><td class="num">117</td><td class="num">12</td><td><span class="tag ref">참고</span></td><td class="desc">투자자가 승낙하면 바로 SAFE(투자 계약서)를 보내게 해 주는 서비스입니다. 연결된 상세 페이지 이름이 달라(Rho) 링크를 넣지 않았습니다.</td></tr>
+<tr><td>7</td><td class="repo">MAI Transcribe 2.5</td><td>Artificial Intelligence · Audio</td><td class="num">115</td><td class="num">2</td><td><span class="tag ref">참고</span></td><td class="desc">65개 언어 음성을 오디오 1시간당 0.10달러에 글로 옮긴다는 음성 인식 모델입니다. 연결된 상세 페이지 이름이 달라(MAI) 링크를 넣지 않았습니다.</td></tr>
+<tr><td>8</td><td class="repo"><a href="https://www.producthunt.com/products/deeta" target="_blank" rel="noopener noreferrer">Deeta</a></td><td>Productivity · Privacy · Artificial Intelligence</td><td class="num">115</td><td class="num">10</td><td><span class="tag auto">업무자동화</span></td><td class="desc">연락처마다 알아 둘 내용을 기억해 주는 서비스입니다.</td></tr>
+<tr><td>9</td><td class="repo"><a href="https://www.producthunt.com/products/mikama-for-stripe" target="_blank" rel="noopener noreferrer">Mikama for Stripe</a></td><td>Fintech · SaaS · Accounting · MCP</td><td class="num">104</td><td class="num">15</td><td><span class="tag auto">업무자동화</span></td><td class="desc">Stripe 대시보드를 장부 전체로 바꿔 주는 회계 서비스입니다.</td></tr>
+<tr><td>10</td><td class="repo"><a href="https://www.producthunt.com/products/loupe-7" target="_blank" rel="noopener noreferrer">Loupe</a></td><td>Mac · Developer Tools · Artificial Intelligence</td><td class="num">101</td><td class="num">17</td><td><span class="tag vibe">바이브코딩</span></td><td class="desc">맥 앱 화면을 가리키면 AI 에이전트가 고쳐 준다는 개발 도구입니다.</td></tr>
+
+        </tbody>
+      </table>
+      </div>
+      <p class="barnote">Product Hunt에 표시된 추천수와 댓글 수 · Product Hunt 홈의 “오늘” 목록을 2026-12-05 09:08 KST 전후에 읽었고, 공식 일간 순위표 2026년 12월 4일(09:12 KST)과 1~10위가 일치합니다. 프로모션 항목은 순위에서 뺐고, 제품 상세 제목은 09:09 KST 전후에 하나씩 열어 확인했습니다. 5위 Google Search Console AI Insights(상세 이름 Google), 6위 Rho SAFEs(상세 이름 Rho), 7위 MAI Transcribe 2.5(상세 이름 MAI)는 연결된 상세 페이지 이름이 달라 링크를 넣지 않았습니다. 목록에 표시된 댓글 수와 추천수를 그대로 썼습니다.</p>
+    </section>
+
+  </div>
+
+  <!-- Show HN은 매일 오전 9시 수집에서 확인. 새로 소개할 만한 글이 있는 날에만 탭 버튼, 패널, 해당 각주 출처를 추가. 며칠 전 소개한 프로젝트는 중요한 새 소식이 있을 때만 다시 소개. -->
+  <div class="tab-panel" id="tab-hn">
+    <section>
+      <h2>Show HN에서 고른 프로젝트</h2>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>원문 순위</th><th>프로젝트</th><th class="num">포인트</th><th class="num">댓글</th><th>독자</th><th>설명</th><th>체험</th></tr>
+          </thead>
+          <tbody>
+            <!-- Show HN 목록에서 바이브코딩·업무자동화에 맞는 항목만. 프로젝트명은 HN 토론 글에 연결. 포인트·댓글은 수집 시점 표시값을 쓰고 숫자 미표시는 —. 공개 예제·데모 링크가 확인되면 체험 열에 추가. 해당 항목이 없거나 출처를 열지 못하면 그 상태를 한 행에 표시. -->
+<tr><td>show</td><td class="repo"><a href="https://news.ycombinator.com/item?id=50713581" target="_blank" rel="noopener noreferrer">Draftmux</a></td><td class="num">233</td><td class="num">102</td><td><span class="tag vibe">바이브코딩</span></td><td class="desc">AI가 쓴 PR 설명·이슈·Slack 공지 같은 글을 GitHub·Slack 모양 미리보기를 보며 다듬는 편집기입니다. 글의 일부를 골라 대안을 받거나 줄일 수 있고, 맥·리눅스·윈도 설치를 안내합니다. 댓글에는 다듬어도 AI 문체가 남는다는 지적이 있습니다.</td><td><a href="https://draftmux.raine.dev/" target="_blank" rel="noopener noreferrer">공개 사이트</a></td></tr>
+<tr><td>show</td><td class="repo"><a href="https://news.ycombinator.com/item?id=50761002" target="_blank" rel="noopener noreferrer">Serra</a></td><td class="num">4</td><td class="num">—</td><td><span class="tag vibe">바이브코딩</span></td><td class="desc">Slack·텔레그램·디스코드·ClickUp 같은 채팅에서 코딩 에이전트를 돌리게 해 주는 오픈소스 도구입니다. 저장소(스타 6, 알파 버전 표기)의 파일 목록만 확인했고 사용법은 읽지 못했습니다.</td><td><a href="https://github.com/isacssw/serra" target="_blank" rel="noopener noreferrer">GitHub 저장소</a></td></tr>
+
+          </tbody>
+        </table>
+      </div>
+      <p class="barnote">news.ycombinator.com/show·shownew를 2026-12-05 09:07 KST에 읽었습니다(확인 시각 09:07:31). 포인트·댓글은 그 시각에 표시된 값이며 숫자가 없으면 —입니다. 공개 사이트·저장소는 09:11 KST에 확인했습니다.</p>
+    </section>
+  </div>
+
+  <!-- Reddit은 매일 오전 9시 수집에서 r/SideProject와 r/vibecoding의 최신·주간 인기 글, r/vibecoding의 주간 쇼케이스를 확인. 바이브코딩 제작 과정이나 실제 반복 업무 개선을 설명하고 공개 데모·영상·코드가 있는 글 우선. 프로젝트 제목은 원문 글 또는 쇼케이스 댓글에 직접 연결. 새로 소개할 만한 글이 있는 날에만 탭 버튼, 패널, 해당 각주 출처를 추가. -->
+  <div class="tab-panel" id="tab-reddit">
+    <section>
+      <h2>Reddit에서 고른 프로젝트</h2>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>커뮤니티</th><th>프로젝트</th><th>독자</th><th>콘텐츠 각도</th><th>데모·코드</th></tr>
+          </thead>
+          <tbody>
+            <!-- 행마다: 출처 커뮤니티, td.repo a(원문), 독자 태그, td.desc(비전공자가 얻을 팁), 공개 데모·영상·코드 링크. 확인할 수 있는 글이 없으면 그 상태를 표시. -->
+<tr><td>r/SideProject</td><td class="repo"><a href="https://www.reddit.com/r/SideProject/comments/1ycuvci/i_made_a_free_tool_to_make_your_ai_agent_use/" target="_blank" rel="noopener noreferrer">Tenured</a></td><td><span class="tag vibe">바이브코딩</span></td><td class="desc">Claude Code·Codex·Cursor 같은 AI가 SEO·콜드메일·결제 화면 같은 코딩 밖의 일에는 뻔한 조언만 한다는 불만에서 만든 무료 MCP 서버입니다. 팟캐스트·뉴스레터·유튜브 속 전문가 말을 짧은 교훈으로 바꿔 AI에게 건넨다고 합니다. 전문가 수천 명을 따라간다는 것과 효과는 작성자의 설명이며, 글에 적힌 사이트는 열어 보지 않았습니다.</td><td><a href="https://asktenured.com/" target="_blank" rel="noopener noreferrer">글에 적힌 사이트</a></td></tr>
+<tr><td>r/vibecoding</td><td class="repo"><a href="https://www.reddit.com/r/vibecoding/comments/1ycw8an/make_your_coding_agent_break_your_app_before_your/" target="_blank" rel="noopener noreferrer">출시 전 점검 프롬프트</a></td><td><span class="tag vibe">바이브코딩</span></td><td class="desc">AI 코딩 에이전트에게 출시 전 앱의 점검·보안 확인을 시키는 프롬프트입니다. 스테이징 서버와 테스트 계정만 쓰고, 실서비스 키·실제 결제·고객 데이터는 건드리지 않으며, 모든 항목을 통과·실패·미실행으로 증거와 함께 적고, 승인 전에는 아무것도 고치지 않게 합니다. 본문 앞부분을 읽었고 실제 효과는 확인하지 못했습니다.</td><td>미확인</td></tr>
+
+          </tbody>
+        </table>
+      </div>
+      <p class="barnote">r/SideProject·r/vibecoding 최신 목록과 주간 인기 목록을 2026-12-05 09:09~09:10 KST에, 소개 글 2건은 09:11 KST에 열어 확인했습니다. r/vibecoding 주간 쇼케이스는 이번 실행에서 따로 확인하지 않았습니다.</p>
+    </section>
+  </div>
+
+  <div class="tab-panel" id="tab-threads">
+    <!-- Threads 탭: 로그인한 계정의 추천 피드를 읽기 전용으로 훑어 주제 관련 글만 표로. 열: 작성자 글 독자 내용과 확인 상태. 광고·무관한 글 제외, 맞춤 피드라 재현 불가 문구와 KST 확인 시각 포함 -->
+    <section>
+      <h2>Threads 추천 피드에서 고른 글 (6건)</h2>
+      <div class="tablewrap"><table><thead><tr><th>계정</th><th>요약</th><th>독자</th><th>교차 확인·한계</th></tr></thead><tbody>
+<tr><td><a href="https://www.threads.com/@info__sum/post/DghsQSwkiQt" target="_blank" rel="noopener noreferrer">@info__sum</a></td><td class="desc">과학기술정보통신부와 NIA가 12월 4일 공개한 “AI 에이전트 마켓플레이스” 소개입니다. 자연어로 AI 에이전트를 찾아 쓰고, 기업·개인 개발자가 만든 에이전트를 올릴 수 있으며 카카오 컨소시엄이 구축했다고 합니다. 여행 에이전트 등 12종은 등록·연계 예정이라 지금 모두 쓸 수는 없다고 합니다.</td><td><span class="tag auto">업무자동화</span></td><td class="desc">글쓴이의 정리이며 정부·카카오 원문과 서비스는 직접 확인하지 못함</td></tr>
+<tr><td><a href="https://www.threads.com/@testingcatalog/post/DgixbfYG8bh" target="_blank" rel="noopener noreferrer">@testingcatalog</a></td><td class="desc">Claude 데스크톱 앱 업데이트를 전한 글입니다. 유료 요금제에서 로컬 폴더용 CLAUDE.md를 Claude가 써 주고 앱에서 고칠 수 있고, 작업 중인 하위 에이전트에게 중간에 방향을 줄 수 있으며, 파일 변경을 이미지로 비교해 볼 수 있다고 합니다.</td><td><span class="tag vibe">바이브코딩</span></td><td class="desc">영어 AI 뉴스 계정의 요약으로 Anthropic 원문과 제공 범위는 직접 확인하지 못함</td></tr>
+<tr><td><a href="https://www.threads.com/@choi.openai/post/DgiTGbaks4i" target="_blank" rel="noopener noreferrer">@choi.openai</a></td><td class="desc">전 OpenAI Codex 팀 출신 창업자가 AI 에이전트 시대의 핵심 역량으로 “에이전트 우선 사고”를 꼽았다는 소개입니다. 일을 직접 처리하려는 습관을 버리고 비효율을 찾아 자동화하고 피드백 루프를 설계하라는 내용입니다.</td><td><span class="tag auto">업무자동화</span></td><td class="desc">발언을 전한 글이며 원문 인터뷰는 직접 확인하지 못함</td></tr>
+<tr><td><a href="https://www.threads.com/@studio.whynot/post/Dghhn33EuWV" target="_blank" rel="noopener noreferrer">@studio.whynot</a></td><td class="desc">GPT 구독 뒤 아이디어를 바로 결과물로 만들게 되었다는 후기입니다. 보도블록 클리커 아이디어가 펀딩으로 이어지고, 게임 앱이 앱스토어 차트에 들었으며, Claude로 만든 종이별 사이트에 하루 6천 명이 들어왔다고 합니다.</td><td><span class="tag vibe">바이브코딩</span></td><td class="desc">작성자 본인의 경험담이며 수치와 성과는 직접 확인하지 못함</td></tr>
+<tr><td><a href="https://www.threads.com/@hoddukzoa/post/DghuVkEI7W0" target="_blank" rel="noopener noreferrer">@hoddukzoa</a></td><td class="desc">TanStack이 코딩 에이전트가 쓴 코드를 검증하는 TanStack Oracles(MIT, 초기 미리보기)를 공개했다는 소개입니다. 단위 테스트를 일일이 쓰는 대신 지켜야 할 규칙과 단순한 참조 모델을 정해, 실제 구현과 결과가 어긋나는 곳을 찾는 방식입니다.</td><td><span class="tag ref">참고</span></td><td class="desc">개발자용 도구를 소개한 글이며 저자가 100여 개 저장소에서 버그를 찾았다는 주장은 직접 확인하지 못함</td></tr>
+<tr><td><a href="https://www.threads.com/@testingcatalog/post/Dgiq_ZbjrZu" target="_blank" rel="noopener noreferrer">@testingcatalog</a></td><td class="desc">Grok Bot이 미국에서 사용자 대신 전화를 걸 수 있게 됐다는 소식입니다. 번호 인증과 통화 승인이 필요하고 실시간 통화 기록을 볼 수 있으며 해외 통화는 준비 중이라고 합니다.</td><td><span class="tag auto">업무자동화</span></td><td class="desc">영어 AI 뉴스 계정의 소개로 xAI 원문과 한국 이용 가능 여부는 직접 확인하지 못함</td></tr>
+</tbody></table></div>
+      <p class="barnote">2026-12-05 09:10 KST 전후, 로그인된 브라우저의 추천 피드를 읽기 전용으로 14번 스크롤해 47건을 읽고 주제 관련 글 6건만 골랐습니다. 광고·홍보성 글 5건과 주제와 무관한 글 36건은 제외했습니다. 맞춤 피드라 다른 사람은 같은 목록을 볼 수 없습니다. 글의 수치와 주장은 작성자의 말이며, 좋아요 수는 순서가 확실하지 않아 싣지 않았습니다.</p>
+    </section>
+  
+  </div>
+
+  <footer>
+    데이터 출처: <a href="https://github.com/trending" target="_blank" style="color:inherit;">github.com/trending</a> · <a href="https://www.producthunt.com" target="_blank" style="color:inherit;">producthunt.com</a> · <a href="https://news.ycombinator.com/show" target="_blank" style="color:inherit;">Show HN</a> · Reddit <a href="https://www.reddit.com/r/SideProject/top/?t=week" target="_blank" style="color:inherit;">r/SideProject</a>·<a href="https://www.reddit.com/r/vibecoding/" target="_blank" style="color:inherit;">r/vibecoding</a>
+  </footer>
+
+</div>
+<script>
+  document.querySelectorAll('.tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+  document.querySelectorAll('.sub-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.sub-btn').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.sub-panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('sub-' + btn.dataset.sub).classList.add('active');
+    });
+  });
+  document.querySelectorAll('.subtab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.subtab-btn').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.subtab-panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('sub-' + btn.dataset.sub).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
